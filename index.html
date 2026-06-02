@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Punchline</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'><stop offset='0%25' stop-color='%23f9a825'/><stop offset='50%25' stop-color='%23e91e8c'/><stop offset='100%25' stop-color='%235b2de8'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><rect x='7' y='10' width='18' height='2.5' rx='1.25' fill='white'/><rect x='7' y='15' width='13' height='2.5' rx='1.25' fill='white'/><rect x='7' y='20' width='16' height='2.5' rx='1.25' fill='white'/></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --ig1:#f9a825;--ig2:#f44336;--ig3:#e91e8c;--ig4:#9c27b0;--ig5:#5b2de8;
+  --gradient:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3),var(--ig4),var(--ig5));
+  --gradient-soft:linear-gradient(135deg,#fdf3d0,#fde8e8,#fce8f5,#f3e8fd,#e8e4fd);
+  --white:#ffffff;--off:#fafafa;--gray1:#f5f5f5;--gray2:#efefef;--gray3:#dbdbdb;
+  --text:#0a0a0a;--text2:#737373;--text3:#c7c7c7;
+  --border:#dbdbdb;--r:12px;--r-lg:20px;--r-xl:28px;
+  --font:'Nunito',sans-serif;
+}
+html,body{min-height:100vh}
+body{font-family:var(--font);background:var(--off);color:var(--text);font-size:15px}
+
+/* ── Gradient utilities ── */
+.ig-gradient{background:var(--gradient)}
+.ig-text{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── Header ── */
+.header{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:20;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--gradient);display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 2px 8px rgba(233,30,140,.3);
+}
+.logo-name{font-size:20px;font-weight:900;letter-spacing:-.02em}
+.logo-name .punch{color:var(--text)}
+.logo-name .line{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-right{display:flex;align-items:center;gap:8px}
+.joke-count{font-size:12px;color:var(--text2);background:var(--gray1);padding:5px 12px;border-radius:20px;font-weight:700}
+
+/* ── Categories ── */
+.cats-wrap{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:12px 20px;overflow-x:auto;display:flex;gap:8px;
+}
+.cats-wrap::-webkit-scrollbar{display:none}
+.cat-btn{
+  padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;
+  cursor:pointer;border:2px solid var(--border);background:none;color:var(--text2);
+  font-family:var(--font);white-space:nowrap;transition:all .15s;flex-shrink:0;
+}
+.cat-btn:hover{border-color:var(--ig3);color:var(--ig3)}
+.cat-btn.active{background:var(--gradient);color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(233,30,140,.3)}
+
+/* ── Main ── */
+.main{max-width:640px;margin:0 auto;padding:24px 16px 80px}
+
+/* ── Fetch button ── */
+.fetch-wrap{text-align:center;margin-bottom:28px}
+.fetch-btn{
+  padding:14px 36px;border-radius:var(--r-xl);border:none;
+  background:var(--gradient);color:#fff;font-family:var(--font);
+  font-size:16px;font-weight:900;cursor:pointer;letter-spacing:-.01em;
+  box-shadow:0 4px 20px rgba(233,30,140,.35);transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.fetch-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(233,30,140,.45)}
+.fetch-btn:active{transform:translateY(0)}
+.fetch-btn:disabled{opacity:.6;cursor:default;transform:none}
+.fetch-btn .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.fetch-btn.loading .spinner{display:block}
+.fetch-btn.loading .btn-label{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Joke card ── */
+.joke-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);
+  overflow:hidden;margin-bottom:16px;
+  animation:slideUp .3s cubic-bezier(.34,1.4,.64,1);
+  box-shadow:0 2px 12px rgba(0,0,0,.04);
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.joke-card-header{
+  padding:14px 18px 10px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--gray2);
+}
+.joke-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--gradient);display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.joke-cat-name{font-size:13px;font-weight:800;color:var(--text)}
+.joke-cat-tag{font-size:11px;color:var(--text2);font-weight:600}
+.joke-time{font-size:11px;color:var(--text3);margin-left:auto}
+
+.joke-body{padding:20px 18px}
+.joke-setup{font-size:16px;font-weight:700;color:var(--text);line-height:1.6;margin-bottom:0}
+.joke-divider{height:1px;background:var(--gradient-soft);margin:14px 0;border-radius:2px}
+.punchline-wrap{position:relative}
+.joke-punchline{
+  font-size:15px;font-weight:600;color:var(--text2);line-height:1.6;
+  transition:all .2s;
+}
+.joke-single{font-size:16px;font-weight:700;color:var(--text);line-height:1.7}
+.reveal-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;border:none;
+  background:var(--gradient-soft);color:var(--ig3);cursor:pointer;
+  font-family:var(--font);transition:all .15s;margin-top:8px;
+}
+.reveal-btn:hover{background:var(--gradient);color:#fff}
+
+.joke-footer{
+  padding:10px 18px 14px;display:flex;align-items:center;gap:8px;
+  border-top:1px solid var(--gray2);
+}
+.action-btn{
+  display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:20px;
+  font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);
+  background:none;color:var(--text2);font-family:var(--font);transition:all .15s;
+}
+.action-btn:hover{border-color:var(--ig3);color:var(--ig3);background:var(--gray1)}
+.action-btn.liked{background:var(--gradient);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(233,30,140,.3)}
+.action-btn.saved{background:var(--gradient);color:#fff;border-color:transparent}
+.flag-btn{
+  margin-left:auto;font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;
+  font-family:var(--font);transition:color .12s;padding:4px 8px;border-radius:8px;
+}
+.flag-btn:hover{color:var(--text2);background:var(--gray1)}
+
+/* ── Saved section ── */
+.saved-section{margin-top:8px}
+.saved-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:0 2px;
+}
+.saved-title{font-size:18px;font-weight:900;color:var(--text);letter-spacing:-.02em}
+.clear-btn{font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:var(--font);font-weight:700}
+.clear-btn:hover{color:var(--ig3)}
+.saved-empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px;font-weight:600}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:0;background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:4px;margin-bottom:20px}
+.tab-btn{
+  flex:1;padding:9px;border-radius:var(--r);border:none;background:none;
+  font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;color:var(--text2);
+  transition:all .15s;
+}
+.tab-btn.active{background:var(--gradient);color:#fff;box-shadow:0 2px 8px rgba(233,30,140,.25)}
+
+/* ── Error ── */
+.error-chip{
+  background:#fff0f5;border:1.5px solid #ffcce0;border-radius:var(--r);
+  padding:12px 16px;font-size:13px;color:#c0184a;font-weight:600;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ── Gradient border ── */
+.gradient-rule{height:3px;background:var(--gradient);border:none;border-radius:2px;margin-bottom:20px}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--text);color:#fff;padding:10px 20px;border-radius:20px;
+  font-size:13px;font-weight:700;z-index:100;opacity:0;
+  transition:all .25s cubic-bezier(.4,0,.2,1);white-space:nowrap;font-family:var(--font);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="4" width="18" height="2.5" rx="1.25" fill="white"/>
+        <rect x="1" y="9" width="13" height="2.5" rx="1.25" fill="white"/>
+        <rect x="1" y="14" width="16" height="2.5" rx="1.25" fill="white"/>
+      </svg>
+    </div>
+    <div class="logo-name"><span class="punch">Punch</span><span class="line">line</span></div>
+  </div>
+  <div class="header-right">
+    <div class="joke-count" id="jokeCount">0 jokes fetched</div>
+  </div>
+</div>
+
+<div class="cats-wrap" id="catsWrap"></div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('feed',this)">Feed</button>
+    <button class="tab-btn" onclick="switchTab('saved',this)">Saved ❤️</button>
+  </div>
+
+  <!-- Feed tab -->
+  <div id="feedTab">
+    <div class="fetch-wrap">
+      <button class="fetch-btn" id="fetchBtn" onclick="fetchJoke()">
+        <div class="spinner"></div>
+        <span class="btn-label">Get a joke 😂</span>
+      </button>
+    </div>
+    <div id="errorWrap"></div>
+    <div id="jokesFeed"></div>
+  </div>
+
+  <!-- Saved tab -->
+  <div id="savedTab" style="display:none">
+    <div class="saved-section">
+      <div class="saved-header">
+        <div class="saved-title">Saved jokes</div>
+        <button class="clear-btn" onclick="clearSaved()">Clear all</button>
+      </div>
+      <div id="savedFeed"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  {id:'Any',label:'✨ Any',emoji:'✨'},
+  {id:'Programming',label:'💻 Programming',emoji:'💻'},
+  {id:'Misc',label:'🎲 Misc',emoji:'🎲'},
+  {id:'Dark',label:'🖤 Dark',emoji:'🖤'},
+  {id:'Pun',label:'🥁 Puns',emoji:'🥁'},
+  {id:'Spooky',label:'👻 Spooky',emoji:'👻'},
+  {id:'Christmas',label:'🎄 Christmas',emoji:'🎄'},
+];
+const CAT_EMOJIS={Programming:'💻',Misc:'🎲',Dark:'🖤',Pun:'🥁',Spooky:'👻',Christmas:'🎄',Any:'✨'};
+
+let selectedCat='Any';
+let jokes=[];
+let saved=loadSaved();
+let liked=new Set(JSON.parse(localStorage.getItem('punchline_liked')||'[]'));
+let totalFetched=parseInt(localStorage.getItem('punchline_total')||'0');
+let currentTab='feed';
+
+function loadSaved(){ try{const r=localStorage.getItem('punchline_saved');if(r)return JSON.parse(r);}catch(e){}return []; }
+function saveSaved(){ localStorage.setItem('punchline_saved',JSON.stringify(saved)); }
+function saveLiked(){ localStorage.setItem('punchline_liked',JSON.stringify([...liked])); }
+
+// ── Categories ──
+function renderCats(){
+  const wrap=document.getElementById('catsWrap');
+  wrap.innerHTML='';
+  CATEGORIES.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='cat-btn'+(selectedCat===c.id?' active':'');
+    btn.textContent=c.label;
+    btn.onclick=()=>{ selectedCat=c.id; renderCats(); };
+    wrap.appendChild(btn);
+  });
+}
+
+// ── Tabs ──
+function switchTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('feedTab').style.display=tab==='feed'?'block':'none';
+  document.getElementById('savedTab').style.display=tab==='saved'?'block':'none';
+  if(tab==='saved') renderSaved();
+}
+
+// ── Fetch ──
+async function fetchJoke(){
+  const btn=document.getElementById('fetchBtn');
+  btn.classList.add('loading'); btn.disabled=true;
+  document.getElementById('errorWrap').innerHTML='';
+  try{
+    const blacklist='nsfw,racist,sexist,explicit';
+    const url=`https://v2.jokeapi.dev/joke/${selectedCat}?blacklistFlags=${blacklist}&lang=en`;
+    const res=await fetch(url);
+    if(!res.ok) throw new Error('API error');
+    const data=await res.json();
+    if(data.error) throw new Error(data.message||'No joke found');
+    totalFetched++;
+    localStorage.setItem('punchline_total',totalFetched);
+    document.getElementById('jokeCount').textContent=totalFetched+' joke'+(totalFetched!==1?'s':'')+' fetched';
+    prependJoke(data);
+  } catch(err){
+    document.getElementById('errorWrap').innerHTML=`<div class="error-chip">😅 Couldn't fetch a joke — ${err.message}. Try again!</div>`;
+  } finally{
+    btn.classList.remove('loading'); btn.disabled=false;
+  }
+}
+
+// ── Render joke ──
+function prependJoke(data){
+  const id=data.id+'_'+Date.now();
+  const isTwo=data.type==='twopart';
+  const cat=data.category||'Misc';
+  const emoji=CAT_EMOJIS[cat]||'😂';
+  const timeStr=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const isSaved=saved.some(s=>s.id===data.id);
+  const isLiked=liked.has(id);
+
+  const card=document.createElement('div');
+  card.className='joke-card';
+  card.id='card_'+id;
+  card.innerHTML=`
+    <div class="joke-card-header">
+      <div class="joke-avatar">${emoji}</div>
+      <div>
+        <div class="joke-cat-name">${cat}</div>
+        <div class="joke-cat-tag">#${cat.toLowerCase()} · ${isTwo?'two-part':'single'}</div>
+      </div>
+      <div class="joke-time">${timeStr}</div>
+    </div>
+    <div class="joke-body">
+      ${isTwo?`
+        <div class="joke-setup">${esc(data.setup)}</div>
+        <div class="joke-divider"></div>
+        <div class="punchline-wrap">
+          <div class="joke-punchline" id="pl_${id}" style="filter:blur(6px);user-select:none">${esc(data.delivery)}</div>
+          <button class="reveal-btn" id="rev_${id}" onclick="revealPunchline('${id}')">👀 Reveal punchline</button>
+        </div>
+      `:`<div class="joke-single">${esc(data.joke)}</div>`}
+    </div>
+    <div class="joke-footer">
+      <button class="action-btn${isLiked?' liked':''}" id="like_${id}" onclick="toggleLike('${id}','${data.id}',this)">
+        ${isLiked?'❤️':'🤍'} Like
+      </button>
+      <button class="action-btn${isSaved?' saved':''}" id="save_${id}" onclick="toggleSave('${id}',this)" data-joke='${JSON.stringify(data).replace(/'/g,"&#39;")}'>
+        ${isSaved?'🔖 Saved':'🔖 Save'}
+      </button>
+      <button class="flag-btn" onclick="toast('Thanks for the feedback!')">🚩</button>
+    </div>
+  `;
+
+  const feed=document.getElementById('jokesFeed');
+  feed.insertBefore(card,feed.firstChild);
+}
+
+function revealPunchline(id){
+  const pl=document.getElementById('pl_'+id);
+  const btn=document.getElementById('rev_'+id);
+  if(pl){ pl.style.filter='none'; pl.style.userSelect=''; pl.style.color='var(--text)'; }
+  if(btn) btn.style.display='none';
+}
+
+function toggleLike(uid,jokeId,btn){
+  if(liked.has(uid)){ liked.delete(uid); btn.className='action-btn'; btn.innerHTML='🤍 Like'; }
+  else { liked.add(uid); btn.className='action-btn liked'; btn.innerHTML='❤️ Like'; toast('Liked 🤍'); }
+  saveLiked();
+}
+
+function toggleSave(uid,btn){
+  const raw=btn.dataset.joke;
+  let data; try{ data=JSON.parse(raw); }catch(e){ return; }
+  const idx=saved.findIndex(s=>s.id===data.id);
+  if(idx>-1){ saved.splice(idx,1); btn.className='action-btn'; btn.innerHTML='🔖 Save'; toast('Removed from saved'); }
+  else { saved.unshift({...data,savedAt:Date.now()}); btn.className='action-btn saved'; btn.innerHTML='🔖 Saved'; toast('Saved! 🔖'); }
+  saveSaved();
+}
+
+// ── Saved ──
+function renderSaved(){
+  const feed=document.getElementById('savedFeed');
+  if(!saved.length){ feed.innerHTML=`<div class="saved-empty">No saved jokes yet.<br>Hit 🔖 on any joke to save it.</div>`; return; }
+  feed.innerHTML='';
+  saved.forEach(data=>{
+    const id='saved_'+data.id;
+    const cat=data.category||'Misc';
+    const emoji=CAT_EMOJIS[cat]||'😂';
+    const isTwo=data.type==='twopart';
+    const card=document.createElement('div');
+    card.className='joke-card';
+    card.innerHTML=`
+      <div class="joke-card-header">
+        <div class="joke-avatar">${emoji}</div>
+        <div>
+          <div class="joke-cat-name">${cat}</div>
+          <div class="joke-cat-tag">#${cat.toLowerCase()}</div>
+        </div>
+        <button class="flag-btn" style="margin-left:auto" onclick="removeSaved(${data.id},this.closest('.joke-card'))">✕ Remove</button>
+      </div>
+      <div class="joke-body">
+        ${isTwo?`
+          <div class="joke-setup">${esc(data.setup)}</div>
+          <div class="joke-divider"></div>
+          <div class="joke-punchline" style="color:var(--text)">${esc(data.delivery)}</div>
+        `:`<div class="joke-single">${esc(data.joke)}</div>`}
+      </div>
+    `;
+    feed.appendChild(card);
+  });
+}
+
+function removeSaved(jokeId,card){
+  saved=saved.filter(s=>s.id!==jokeId);
+  saveSaved();
+  card.style.animation='none';
+  card.style.opacity='0';
+  card.style.transform='scale(.95)';
+  card.style.transition='all .2s';
+  setTimeout(()=>renderSaved(),200);
+}
+
+function clearSaved(){
+  if(!saved.length) return;
+  saved=[];
+  saveSaved();
+  renderSaved();
+  toast('Cleared all saved jokes');
+}
+
+// ── Toast ──
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── Utils ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Keyboard shortcut ──
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&currentTab==='feed') fetchJoke(); });
+
+// ── Init ──
+renderCats();
+document.getElementById('jokeCount').textContent=totalFetched+' joke'+(totalFetched!==1?'s':'')+' fetched';
+</script>
+</body>
+</html>
